@@ -138,8 +138,8 @@ export interface FlightInfo {
     duration: string;
     arrivalLocation: Location;
     departureLocation: Location;
-    arrivalDate: Array<number>;
-    departureDate: Array<number>;
+    arrivalDate: Date;
+    departureDate: Date;
     seatList: Array<Seat>;
     availableFees: Array<Fee>;
 }
@@ -151,9 +151,13 @@ export interface Location {
     cityName: string;
     iataCode: string;
     countryName?: string;
-    description?: string; 
     cheapestPrice: Money;
-  }
+    bestDate: string;
+    climate: string;
+    activities: string[];
+    rating: number;
+}
+
 export interface Fee {
     feeID: string;
     feeName: string;

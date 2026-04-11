@@ -7,7 +7,7 @@ export const LocationCard: React.FC<Location> = ({
   iataCode, 
   cheapestPrice, 
   countryName,
-  description 
+  activities
 }) => {
     const formattedPrice = (cheapestPrice.amount).toLocaleString();
     const navigate = useNavigate();
@@ -75,31 +75,27 @@ export const LocationCard: React.FC<Location> = ({
                 <p className="text-gray-600 mb-4 font-semibold">{countryName || "Colombia"}</p>
                 
                 {/* Description */}
-                {description && (
+                {/*{description && (
                     <p className="text-gray-700 text-sm mb-4 line-clamp-2 flex-1">
                         {description}
                     </p>
-                )}
+                )}*/}
 
                 {/* Activities Tags */}
                 <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">
-                        Cultura
-                    </span>
-                    <span className="px-3 py-1 bg-green-50 text-green-700 text-xs font-semibold rounded-full">
-                        Naturaleza
-                    </span>
-                    <span className="px-3 py-1 bg-orange-50 text-orange-700 text-xs font-semibold rounded-full">
-                        Gastronomía
-                    </span>
-                </div>
+                      {activities.slice(0, 3).map((activity, i) => (
+                        <span key={i} className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">
+                          {activity}
+                        </span>
+                      ))}
+                    </div>
 
                 {/* Price Section */}
                 <div className="flex items-center justify-between pt-4 border-t-2 border-gray-100 mt-auto">
                     <div>
                         <p className="text-xs text-gray-500 font-semibold">Viajes desde</p>
                         <p className="text-2xl font-bold text-gray-900">
-                            COP {formattedPrice}
+                            COP {formattedPrice}$
                         </p>
                         <p className="text-xs text-gray-500 italic">Tasas incluidas*</p>
                     </div>

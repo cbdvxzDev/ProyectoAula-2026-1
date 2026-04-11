@@ -17,14 +17,15 @@ export const FlightCard: React.FC<Flight> = ({ flight, returnInfo }) => {
 
     const [direction, setDirection] = useState<"left" | "right">("right");
 
-    const depDate = new Date(flight.departureDate[0], flight.departureDate[1], flight.departureDate[2], flight.departureDate[3], flight.departureDate[4], flight.departureDate[5], flight.departureDate[6]);
+
+    const depDate = new Date(flight.departureDate);
     const formattedDepDate = depDate.toLocaleTimeString("es-CO", {
         hour: '2-digit',
         minute: '2-digit',
         hour12: true 
     });
 
-    const arrDate = new Date(flight.arrivalDate[0], flight.arrivalDate[1], flight.arrivalDate[2], flight.arrivalDate[3], flight.arrivalDate[4], flight.arrivalDate[5], flight.arrivalDate[6]);
+    const arrDate = new Date(flight.arrivalDate);
     const formattedArrDate = arrDate.toLocaleTimeString("es-CO", {
         hour: '2-digit',
         minute: '2-digit',

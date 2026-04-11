@@ -31,7 +31,7 @@ export default function SearchResults() {
         if (!origin || !destination) return;
 
         const response = await fetch(
-          `${import.meta.env.VITE_BACKEND_URL}/flights/search?origin=${origin}&destination=${destination}&departure=${departure}`
+          `${import.meta.env.VITE_BACKEND_URL}flights/search?origin=${origin}&destination=${destination}&departure=${departure}`
         );
 
         if (!response.ok) throw new Error();
@@ -56,8 +56,8 @@ export default function SearchResults() {
     formatDate(info.flight.departureDate);
   };
 
-  const formatDate = (date: number[]) => {
-    const d = new Date(date[0], date[1] - 1, date[2], date[3], date[4]);
+  const formatDate = (date: Date) => {
+    const d = new Date(date);
     setFormattedDate(
       new Intl.DateTimeFormat('es-CO', {
         weekday: 'long',
@@ -106,14 +106,14 @@ export default function SearchResults() {
           </p>
 
           {loading ? (
-            <div className="flex flex-col items-center mt-24 gap-4">
+            <div className="flex flex-col items-center mt-24 gap-4 pb-10">
               <div className="h-12 w-12 rounded-full border-4 border-lilac border-t-transparent animate-spin" />
               <p className="text-gray-500 animate-pulse">
                 Buscando las mejores opciones…
               </p>
             </div>
           ) : (
-            <div className="mt-10 flex flex-col gap-6 max-w-5xl mx-auto">
+            <div className="mt-10 flex flex-col gap-6 max-w-5xl mx-auto pb-10">
               {flights.length > 0 ? (
                 flights.map((f, i) => (
                   <FlightCard key={i} flight={f} returnInfo={receiveFlight} />
