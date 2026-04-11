@@ -6,7 +6,6 @@ import { LocationCard } from "../components/cards/locationcard.tsx";
 import { Helmet } from "react-helmet";
 import Navbar from '../components/navbarcomponent.tsx';
 import Footer from '../components/footercomponent.tsx';
-import RecomenationSearchComponent from '../components/recommendationsearchcomponent.tsx';
 import fondo from '../assets/alerofondo.webp';
 
 interface DropdownProps {
@@ -99,7 +98,7 @@ const HeroSection = () => {
         setApiError(null);
 
         const response = await fetch(
-          `${import.meta.env.VITE_BACKEND_URL}/locations/search?number=6`,
+          `${import.meta.env.VITE_BACKEND_URL}locations/?size=6&featured=true`,
           { signal: controller.signal }
         );
         
@@ -401,6 +400,7 @@ const HeroSection = () => {
                       locationID={loc.locationID.toString()}
                       countryName={loc.countryName || ""}
                       airportName={loc.airportName || ""}
+                      activities={loc.activities}
                       featured={false}
                     />
                   </motion.div>
@@ -455,8 +455,6 @@ const HeroSection = () => {
           </div>
         </div>
       </motion.div>
-
-      <RecomenationSearchComponent />
       <Footer />
     </div>
   );
