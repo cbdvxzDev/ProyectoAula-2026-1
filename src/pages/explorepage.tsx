@@ -1,111 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { Toaster, toast } from 'sonner';
 import { Helmet } from 'react-helmet';
 import Navbar from '../components/navbarcomponent';
 import Footer from '../components/footercomponent';
+import { ImagePaths, Location } from '../types';
 
-interface Destination {
-  id: number;
-  name: string;
-  iataCode: string;
-  cityName: string;     
-  country: string;
-  image: string;
-  price: number;
-  rating: number;
-  description: string;
-  activities: string[];
-  bestTime: string;
-  climate: string;
-}
 
-const DESTINATIONS: Destination[] = [
-  {
-    id: 1,
-    name: "Cartagena",
-    iataCode: "CTG",
-    cityName: "Cartagena",
-    country: "Colombia",
-    image: "https://images.unsplash.com/photo-1568632234157-ce7aecd03d0d?w=800",
-    price: 250000,
-    rating: 4.8,
-    description: "Ciudad histórica con playas paradisíacas y arquitectura colonial",
-    activities: ["Playa", "Historia", "Gastronomía", "Vida Nocturna"],
-    bestTime: "Diciembre - Marzo",
-    climate: "Tropical"
-  },
-  {
-    id: 2,
-    name: "Medellín",
-    iataCode: "MDE",
-    cityName: "Medellin",
-    country: "Colombia",
-    image: "https://images.unsplash.com/photo-1569949381669-ecf31ae8e613?w=800",
-    price: 180000,
-    rating: 4.7,
-    description: "La ciudad de la eterna primavera, innovación y cultura",
-    activities: ["Cultura", "Naturaleza", "Gastronomía", "Compras"],
-    bestTime: "Todo el año",
-    climate: "Primaveral"
-  },
-  {
-    id: 3,
-    name: "San Andrés",
-    iataCode: "ADZ",
-    cityName: "San Andres",
-    country: "Colombia",
-    image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800",
-    price: 320000,
-    rating: 4.9,
-    description: "Mar de 7 colores y playas de ensueño",
-    activities: ["Playa", "Buceo", "Snorkel", "Deportes Acuáticos"],
-    bestTime: "Enero - Julio",
-    climate: "Tropical Seco"
-  },
-  {
-    id: 4,
-    name: "Bogotá",
-    iataCode: "BOG",
-    cityName: "Bogota",
-    country: "Colombia",
-    image: "https://images.unsplash.com/photo-1617469767053-d3b523a0b982?w=800",
-    price: 150000,
-    rating: 4.6,
-    description: "Capital cultural y gastronómica de Colombia",
-    activities: ["Museos", "Gastronomía", "Vida Nocturna", "Historia"],
-    bestTime: "Enero - Marzo, Julio - Agosto",
-    climate: "Frío de Montaña"
-  },
-  {
-    id: 5,
-    name: "Santa Marta",
-    iataCode: "SMR",
-    cityName: "Santa Marta",
-    country: "Colombia",
-    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",
-    price: 220000,
-    rating: 4.7,
-    description: "Playas caribeñas y la magia de la Sierra Nevada",
-    activities: ["Playa", "Naturaleza", "Senderismo", "Arqueología"],
-    bestTime: "Diciembre - Abril",
-    climate: "Tropical"
-  },
-  {
-    id: 6,
-    name: "Cali",
-    iataCode: "CLO",
-    cityName: "Cali",
-    country: "Colombia",
-    image: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800",
-    price: 170000,
-    rating: 4.5,
-    description: "Capital de la salsa y el buen vivir",
-    activities: ["Baile", "Gastronomía", "Naturaleza", "Deportes"],
-    bestTime: "Diciembre - Enero, Junio - Agosto",
-    climate: "Tropical Seco"
-  }
-];
 
 // FIX TIMEZONE: usa hora LOCAL, no UTC
 // toISOString() convierte a UTC — en Colombia (UTC-5) puede devolver el día anterior
@@ -121,13 +23,28 @@ export default function ExplorePage() {
   const navigate = useNavigate();
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'beach' | 'culture' | 'adventure' | 'food'>('all');
   const [sortBy, setSortBy] = useState<'price-low' | 'price-high' | 'rating'>('rating');
-  const [filteredDestinations, setFilteredDestinations] = useState(DESTINATIONS);
-  const [selectedDestination, setSelectedDestination] = useState<Destination | null>(null);
+  const [ locations, setLocations ] = useState<Location[]>([]);
+  const [ filteredDestinations, setFilteredDestinations ] = useState<Location[]>([]);
+  const [ selectedDestination, setSelectedDestination ] = useState<Location | null>(null);
 
   // Estado del formulario dentro del modal
   const [origenInput, setOrigenInput] = useState('');
   const [fechaInput, setFechaInput] = useState('');
   const [formError, setFormError] = useState('');
+
+  const getImage = (name: string) => {
+    if (name === "Nariño") {
+      name = "narino";
+      return ImagePaths.get(name);
+            
+    } else {
+      let standarizedName: string = name.toLocaleLowerCase();
+      standarizedName = standarizedName.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      standarizedName = standarizedName.replace(/['’]/g, "");
+      return ImagePaths.get(standarizedName);
+    }
+  
+  }
 
   // Resetear formulario cada vez que se abre un destino diferente
   useEffect(() => {
@@ -137,7 +54,32 @@ export default function ExplorePage() {
   }, [selectedDestination]);
 
   useEffect(() => {
-    let filtered = [...DESTINATIONS];
+        const fetchRequestedFlights = async () => {
+            try {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}locations/?size=9&featured=false`, {
+                    method: 'GET'
+                });
+
+                const res = await response.json();
+                setLocations(res.content);
+                setFilteredDestinations(res.content);
+
+            } catch (error) {
+                console.log(error);
+                toast.error("Error del servidor" , {
+                    className: "bg-red-500 text-white rounded-lg shadow-lg"
+                });
+            }
+            
+        }
+
+        fetchRequestedFlights();
+
+    }, [])
+  
+
+  useEffect(() => {
+    let filtered = [...locations];
 
     if (selectedFilter !== 'all') {
       const filterMap: Record<string, string[]> = {
@@ -151,8 +93,8 @@ export default function ExplorePage() {
       );
     }
 
-    if (sortBy === 'price-low') filtered.sort((a, b) => a.price - b.price);
-    else if (sortBy === 'price-high') filtered.sort((a, b) => b.price - a.price);
+    if (sortBy === 'price-low') filtered.sort((a, b) => parseInt(a.cheapestPrice.amount) - parseInt(b.cheapestPrice.amount));
+    else if (sortBy === 'price-high') filtered.sort((a, b) => parseInt(b.cheapestPrice.amount)- parseInt(a.cheapestPrice.amount));
     else filtered.sort((a, b) => b.rating - a.rating);
 
     setFilteredDestinations(filtered);
@@ -269,7 +211,7 @@ export default function ExplorePage() {
           <AnimatePresence mode="popLayout">
             {filteredDestinations.map((destination, index) => (
               <motion.div
-                key={destination.id}
+                key={destination.locationID}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -283,8 +225,8 @@ export default function ExplorePage() {
                 >
                   <div className="relative h-56 overflow-hidden">
                     <motion.img
-                      src={destination.image}
-                      alt={destination.name}
+                      src={getImage(destination.cityName)}
+                      alt={destination.cityName}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full flex items-center gap-1">
@@ -296,9 +238,9 @@ export default function ExplorePage() {
                   </div>
 
                   <div className="p-6">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-1">{destination.name}</h3>
-                    <p className="text-gray-600 mb-4">{destination.country}</p>
-                    <p className="text-gray-700 text-sm mb-4 line-clamp-2">{destination.description}</p>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-1">{destination.cityName}</h3>
+                    <p className="text-gray-600 mb-4">{destination.countryName}</p>
+                    {/*<p className="text-gray-700 text-sm mb-4 line-clamp-2">{destination.description}</p>*/}
                     <div className="flex flex-wrap gap-2 mb-4">
                       {destination.activities.slice(0, 3).map((activity, i) => (
                         <span key={i} className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">
@@ -309,7 +251,7 @@ export default function ExplorePage() {
                     <div className="flex items-center justify-between pt-4 border-t-2 border-gray-100">
                       <div>
                         <p className="text-xs text-gray-500">Desde</p>
-                        <p className="text-2xl font-bold text-gray-900">${(destination.price / 1000).toFixed(0)}k</p>
+                        <p className="text-2xl font-bold text-gray-900">COP {(destination.cheapestPrice.amount).toLocaleString()}$</p>
                       </div>
                       <motion.button
                         whileHover={{ scale: 1.05 }}
@@ -369,8 +311,8 @@ export default function ExplorePage() {
               {/* Imagen */}
               <div className="relative h-80">
                 <img
-                  src={selectedDestination.image}
-                  alt={selectedDestination.name}
+                  src={getImage(selectedDestination.cityName)}
+                  alt={selectedDestination.cityName}
                   className="w-full h-full object-cover rounded-t-3xl"
                 />
                 <button
@@ -384,9 +326,9 @@ export default function ExplorePage() {
               </div>
 
               <div className="p-8">
-                <h2 className="text-4xl font-bold text-gray-900 mb-2">{selectedDestination.name}</h2>
-                <p className="text-xl text-gray-600 mb-6">{selectedDestination.country}</p>
-                <p className="text-gray-700 text-lg mb-6">{selectedDestination.description}</p>
+                <h2 className="text-4xl font-bold text-gray-900 mb-2">{selectedDestination.cityName}</h2>
+                <p className="text-xl text-gray-600 mb-6">{selectedDestination.countryName}</p>
+                {/*<p className="text-gray-700 text-lg mb-6">{selectedDestination.description}</p>*/}
 
                 <div className="grid md:grid-cols-2 gap-6 mb-6">
                   <div className="bg-gray-50 rounded-2xl p-6 border-2 border-gray-200">
@@ -396,7 +338,7 @@ export default function ExplorePage() {
                       </svg>
                       Mejor época
                     </h4>
-                    <p className="text-gray-700">{selectedDestination.bestTime}</p>
+                    <p className="text-gray-700">{selectedDestination.bestDate}</p>
                   </div>
                   <div className="bg-gray-50 rounded-2xl p-6 border-2 border-gray-200">
                     <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
@@ -425,7 +367,7 @@ export default function ExplorePage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                     </svg>
                     <h4 className="font-bold text-gray-900 text-lg">
-                      Buscar vuelos a {selectedDestination.name}
+                      Buscar vuelos a {selectedDestination.cityName}
                     </h4>
                   </div>
 
@@ -459,7 +401,7 @@ export default function ExplorePage() {
                   <div className="mb-4">
                     <p className="text-sm text-gray-600">Vuelos desde</p>
                     <p className="text-3xl font-bold text-gray-900">
-                      ${(selectedDestination.price / 1000).toFixed(0)}k{' '}
+                      ${selectedDestination.cheapestPrice.amount}
                       <span className="text-base font-normal text-gray-500">COP</span>
                     </p>
                   </div>
